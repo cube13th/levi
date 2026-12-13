@@ -2,622 +2,257 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>能源賽車：地球守護任務</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    :root{
+      --ink:#10223b; --green:#20a95e; --blue:#1678c6; --gold:#ffd84d;
+      --panel:rgba(255,255,255,.92); --danger:#ec4e4d;
     }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      overflow: hidden;
-      font-family: "Microsoft JhengHei", Arial, sans-serif;
-      background: #07152b;
-      color: white;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    #game {
-      position: relative;
-      width: min(100%, 560px);
-      height: 100vh;
-      margin: auto;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg,
-          #1f2937 0%,
-          #1f2937 10%,
-          #4b5563 10%,
-          #374151 90%,
-          #1f2937 90%,
-          #1f2937 100%);
-    }
-
-    /* 上方分數區 */
-    #hud {
-      position: absolute;
-      z-index: 20;
-      top: 0;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      padding: 14px;
-      background: rgba(2, 6, 23, 0.85);
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .hud-box {
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    #score {
-      color: #facc15;
-    }
-
-    #speed {
-      color: #7dd3fc;
-    }
-
-    /* 賽道虛線 */
-    .road-line {
-      position: absolute;
-      top: -120px;
-      width: 8px;
-      height: 80px;
-      background: white;
-      border-radius: 10px;
-      opacity: 0.8;
-      animation: roadMove 0.75s linear infinite;
-    }
-
-    .line1 { left: 33%; }
-    .line2 { left: 66%; animation-delay: -0.35s; }
-
-    @keyframes roadMove {
-      from { transform: translateY(-10px); }
-      to { transform: translateY(900px); }
-    }
-
-    /* 能源車 */
-    .car {
-      position: absolute;
-      z-index: 5;
-      width: 125px;
-      min-height: 74px;
-      padding: 8px 5px;
-      border: 3px solid white;
-      border-radius: 18px 18px 12px 12px;
-      color: white;
-      text-align: center;
-      font-weight: bold;
-      box-shadow: 0 7px 0 rgba(0,0,0,0.25);
-      user-select: none;
-    }
-
-    .car::before {
-      content: "";
-      display: block;
-      width: 48px;
-      height: 15px;
-      margin: -17px auto 2px;
-      border: 3px solid white;
-      border-bottom: 0;
-      border-radius: 16px 16px 0 0;
-      background: #9dd9f3;
-    }
-
-    .car::after {
-      content: "●              ●";
-      position: absolute;
-      bottom: -18px;
-      left: 7px;
-      font-size: 23px;
-      color: #111827;
-      letter-spacing: 2px;
-    }
-
-    .renewable {
-      background: linear-gradient(135deg, #047857, #22c55e);
-    }
-
-    .nonrenewable {
-      background: linear-gradient(135deg, #991b1b, #ea580c);
-    }
-
-    .car-icon {
-      font-size: 22px;
-    }
-
-    .car-name {
-      margin-top: 2px;
-      font-size: 18px;
-    }
-
-    /* 地球 */
-    #earth {
-      position: absolute;
-      z-index: 10;
-      bottom: -105px;
-      left: 50%;
-      width: 330px;
-      height: 230px;
-      transform: translateX(-50%);
-      border: 7px solid #bae6fd;
-      border-radius: 50% 50% 0 0;
-      background:
-        radial-gradient(ellipse at 35% 35%, #86efac 0 10%, transparent 11%),
-        radial-gradient(ellipse at 66% 45%, #4ade80 0 13%, transparent 14%),
-        radial-gradient(ellipse at 48% 68%, #22c55e 0 15%, transparent 16%),
-        radial-gradient(circle at 50% 38%, #38bdf8, #0284c7 58%, #075985);
-      box-shadow: 0 -5px 28px #38bdf8;
-    }
-
-    #earth-label {
-      position: absolute;
-      top: 24px;
-      width: 100%;
-      text-align: center;
-      font-weight: bold;
-      text-shadow: 0 2px 3px #082f49;
-    }
-
-    .earth-good {
-      animation: earthGood 0.45s;
-    }
-
-    .earth-bad {
-      animation: earthBad 0.45s;
-    }
-
-    @keyframes earthGood {
-      50% { box-shadow: 0 -5px 45px 15px #4ade80; }
-    }
-
-    @keyframes earthBad {
-      25% { transform: translateX(calc(-50% - 10px)); }
-      75% { transform: translateX(calc(-50% + 10px)); }
-    }
-
-    /* 遊戲回饋 */
-    #message {
-      position: absolute;
-      z-index: 30;
-      top: 78px;
-      left: 50%;
-      width: 88%;
-      transform: translateX(-50%);
-      padding: 10px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: bold;
-      opacity: 0;
-      transition: opacity 0.2s;
-      pointer-events: none;
-    }
-
-    #message.show {
-      opacity: 1;
-    }
-
-    .good {
-      background: #86efac;
-      color: #052e16;
-    }
-
-    .bad {
-      background: #fda4af;
-      color: #450a0a;
-    }
-
-    /* 視窗 */
-    .overlay {
-      position: absolute;
-      z-index: 50;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(2, 6, 23, 0.8);
-    }
-
-    .panel {
-      width: 100%;
-      max-width: 420px;
-      padding: 24px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #12345a, #06152d);
-      border: 2px solid rgba(255,255,255,0.2);
-      text-align: center;
-    }
-
-    .panel h1 {
-      margin-top: 0;
-      color: #fef08a;
-    }
-
-    .rules {
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.1);
-      text-align: left;
-      line-height: 1.8;
-    }
-
-    .main-button,
-    .answer-button {
-      width: 100%;
-      margin-top: 14px;
-      padding: 14px;
-      border: 0;
-      border-radius: 12px;
-      font-size: 19px;
-      font-weight: bold;
-    }
-
-    .main-button {
-      background: linear-gradient(135deg, #facc15, #f97316);
-      color: #451a03;
-    }
-
-    .answer-button {
-      background: #e0f2fe;
-      color: #082f49;
-    }
-
-    .question-car {
-      padding: 12px;
-      border-radius: 14px;
-      background: #dc2626;
-      border: 3px solid #fef08a;
-      font-weight: bold;
-    }
-
-    #questionText {
-      margin: 20px 0 8px;
-      font-size: 21px;
-      font-weight: bold;
-      line-height: 1.5;
-    }
-
-    #finalScore {
-      margin: 22px 0;
-      color: #fef08a;
-      font-size: 44px;
-      font-weight: bold;
-    }
-
-    .hidden {
-      display: none;
-    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;overflow:hidden;background:#75d6fc;font-family:"Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+    body{touch-action:none;user-select:none}
+    #gameWrap{position:relative;width:min(100vw,820px);height:100vh;margin:auto;overflow:hidden;background:#79dafa;box-shadow:0 0 45px rgba(0,30,80,.3)}
+    canvas{display:block;width:100%;height:100%}
+    #hud{position:absolute;z-index:4;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}
+    .stat{min-width:83px;padding:7px 9px;border:2px solid rgba(255,255,255,.9);border-radius:15px;background:var(--panel);box-shadow:0 3px 0 rgba(10,43,75,.14);font-size:12px;font-weight:900;text-align:center}
+    .stat strong{display:block;font-size:19px;line-height:1.05}
+    #energyBar{width:100px;height:9px;margin:4px auto 0;overflow:hidden;border:1px solid #95a7ac;border-radius:20px;background:#dce8eb}
+    #energyFill{width:100%;height:100%;border-radius:20px;background:linear-gradient(90deg,#ed5751,#ffd850,#26bd70);transition:width .16s}
+    #mission{position:absolute;z-index:4;top:86px;left:50%;width:min(calc(100% - 24px),550px);padding:8px 15px;transform:translateX(-50%);border:2px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(9,37,67,.75);color:white;font-size:13px;font-weight:800;text-align:center;pointer-events:none}
+    #controls{position:absolute;z-index:6;bottom:max(16px,env(safe-area-inset-bottom));left:17px;right:17px;display:flex;justify-content:space-between}
+    .controlBtn{width:76px;height:64px;border:3px solid rgba(255,255,255,.85);border-radius:22px;background:linear-gradient(145deg,rgba(30,93,142,.82),rgba(9,31,67,.78));color:white;box-shadow:0 5px 0 rgba(0,0,0,.18);font-size:30px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .controlBtn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+    #quiz{position:absolute;z-index:7;left:50%;bottom:94px;width:min(calc(100% - 28px),530px);padding:12px;transform:translateX(-50%);border:3px solid white;border-radius:19px;background:rgba(255,255,255,.96);box-shadow:0 8px 25px rgba(0,25,55,.26);text-align:center}
+    #quizTitle{color:#7a3cc1;font-weight:1000;font-size:14px}
+    #quizQuestion{margin:5px 0 9px;font-weight:900;font-size:16px}
+    #answers{display:flex;gap:7px}
+    .answer{flex:1;min-height:40px;border:0;border-radius:11px;background:linear-gradient(135deg,#237ec8,#554bc8);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
+    .answer:active{transform:scale(.97)}
+    #overlay{position:absolute;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(rgba(20,86,138,.46),rgba(2,22,45,.75))}
+    .card{width:min(100%,455px);padding:25px 22px;border:3px solid rgba(255,255,255,.85);border-radius:29px;background:rgba(255,255,255,.95);box-shadow:0 18px 45px rgba(0,0,0,.3);text-align:center}
+    .hero{font-size:54px;letter-spacing:3px}.card h1{margin:4px 0 10px;color:#126f48;font-size:clamp(27px,7vw,39px);line-height:1.16}.card p{margin:9px 0;line-height:1.58;font-weight:650}.tip{padding:9px;border-radius:13px;background:#e7f7ef;color:#176740;font-size:13px}
+    #startBtn{width:100%;margin-top:15px;padding:14px;border:0;border-radius:15px;background:linear-gradient(135deg,#16a95b,#087ec3);box-shadow:0 5px 0 #096442;color:white;font-size:19px;font-weight:1000;cursor:pointer}
+    #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #096442}.hidden{display:none!important}
+    @media(min-width:700px){#controls{left:34px;right:34px;bottom:27px}.controlBtn{opacity:.76}}
+    @media(max-height:600px){#mission{top:76px}.stat{padding:5px 8px}.hero{font-size:43px}.card{padding:18px}.card p{margin:5px 0}}
   </style>
 </head>
-
 <body>
-  <main id="game">
-    <div class="road-line line1"></div>
-    <div class="road-line line2"></div>
-
-    <div id="hud">
-      <div class="hud-box">得分：<span id="score">50</span></div>
-      <div class="hud-box">速度：<span id="speed">最慢速</span></div>
+<main id="gameWrap" aria-label="能源賽車遊戲">
+  <canvas id="gameCanvas" aria-label="能源賽車遊戲畫面"></canvas>
+  <section id="hud" aria-live="polite">
+    <div class="stat">🏁 距離<strong id="distance">0 m</strong></div>
+    <div class="stat">⚡ 潔淨動力<strong id="energyText">100%</strong><div id="energyBar"><div id="energyFill"></div></div></div>
+    <div class="stat">🌍 守護分數<strong id="score">0</strong></div>
+  </section>
+  <div id="mission">接住彩色能源車，避開污染油桶！</div>
+  <section id="quiz" class="hidden" aria-live="assertive">
+    <div id="quizTitle">🚨 突發能源快問快答</div>
+    <div id="quizQuestion"></div>
+    <div id="answers"></div>
+  </section>
+  <div id="controls" aria-label="遊戲控制">
+    <button class="controlBtn" id="leftBtn" aria-label="向左移動">◀</button>
+    <button class="controlBtn" id="rightBtn" aria-label="向右移動">▶</button>
+  </div>
+  <section id="overlay">
+    <div class="card">
+      <div class="hero">🌍 🏎️ ⚡</div>
+      <h1 id="overlayTitle">能源賽車<br>地球守護任務</h1>
+      <p id="overlayText">駕駛零碳賽車穿越活力賽道！<br>收集能源車、避開污染油桶，守護地球。</p>
+      <p class="tip">電腦：← → 或 A D　手機：按住方向按鈕<br>能源耗盡或撞到 3 次污染物，任務失敗。<br>達到 1000 分會出現大型突發題目車！</p>
+      <button id="startBtn">開始守護地球！</button>
     </div>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  if (!ctx) { document.body.innerHTML="<p style='padding:2rem'>抱歉，瀏覽器不支援 Canvas。</p>"; return; }
 
-    <div id="message"></div>
+  const el = {
+    overlay:$("overlay"), title:$("overlayTitle"), text:$("overlayText"), start:$("startBtn"),
+    distance:$("distance"), score:$("score"), energy:$("energyText"), fill:$("energyFill"),
+    mission:$("mission"), quiz:$("quiz"), question:$("quizQuestion"), answers:$("answers")
+  };
+  let w=0,h=0,dpr=1,running=false,last=0,elapsed=0,distance=0,score=0,energy=100,hits=0;
+  let roadOffset=0,spawnTimer=.6,nextQuiz=1000,objects=[],particles=[],clouds=[],activeQuiz=null;
+  const keys={left:false,right:false};
+  const car={x:.5,y:.80,tilt:0};
 
-    <div id="earth">
-      <div id="earth-label">🌍 地球防護區</div>
-    </div>
+  const palettes=[
+    ["#f04b53","#ff8a61"],["#ff781f","#ffc14a"],["#f1c92c","#fff178"],
+    ["#22b969","#83e85f"],["#1bbfc5","#70eff1"],["#287bd8","#68afff"],
+    ["#6d4bd4","#b58aff"],["#e94b9b","#ff9fca"]
+  ];
+  const labels={solar:"太陽能",wind:"風力能",battery:"電力包"};
 
-    <!-- 開始畫面 -->
-    <section id="startScreen" class="overlay">
-      <div class="panel">
-        <h1>🏎️ 能源賽車</h1>
-        <h2>地球守護任務</h2>
-
-        <div class="rules">
-          ✅ 點擊「非再生能源」車。<br>
-          🌱 不要點擊「再生能源」車，讓它進入地球。<br>
-          ⚠️ 分數低於 0 分時，任務失敗。<br>
-          ❓ 每達 100 分，會出現突發題目車。
-        </div>
-
-        <button class="main-button" onclick="startGame()">開始遊戲</button>
-      </div>
-    </section>
-
-    <!-- 題目畫面 -->
-    <section id="questionScreen" class="overlay hidden">
-      <div class="panel">
-        <div class="question-car">🚨 突發題目車來襲！</div>
-        <div id="questionText"></div>
-        <div id="answers"></div>
-        <p>答對 +50 分；答錯 −50 分</p>
-      </div>
-    </section>
-
-    <!-- 結算畫面 -->
-    <section id="endScreen" class="overlay hidden">
-      <div class="panel">
-        <h1>地球防護任務結束</h1>
-        <p>最後加分後的總成績</p>
-        <div id="finalScore">0 分</div>
-        <button class="main-button" onclick="startGame()">再玩一次</button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const renewable = [
-      { name: "太陽能", icon: "☀️", type: "renewable" },
-      { name: "風力能", icon: "🌬️", type: "renewable" },
-      { name: "水力能", icon: "💧", type: "renewable" },
-      { name: "地熱能", icon: "🌋", type: "renewable" },
-      { name: "生質能", icon: "🌿", type: "renewable" },
-      { name: "海洋能", icon: "🌊", type: "renewable" }
-    ];
-
-    const nonrenewable = [
-      { name: "煤炭", icon: "🪨", type: "nonrenewable" },
-      { name: "石油", icon: "🛢️", type: "nonrenewable" },
-      { name: "天然氣", icon: "🔥", type: "nonrenewable" },
-      { name: "核能", icon: "⚛️", type: "nonrenewable" }
-    ];
-
-    const questions = [
-      { text: "哪一項屬於再生能源？", answers: ["石油", "海洋能"], correct: 1 },
-      { text: "煤炭屬於哪一類能源？", answers: ["再生能源", "非再生能源"], correct: 1 },
-      { text: "哪一項是非再生能源？", answers: ["天然氣", "風力能"], correct: 0 },
-      { text: "下列哪一項不是非再生能源？", answers: ["地熱能", "核能"], correct: 0 },
-      { text: "太陽能車應該怎麼處理？", answers: ["讓它進入地球", "點擊攔截"], correct: 0 },
-      { text: "石油車接近地球時，應該怎麼做？", answers: ["點擊攔截", "讓它進入地球"], correct: 0 }
-    ];
-
-    const game = document.getElementById("game");
-    const earth = document.getElementById("earth");
-    const scoreText = document.getElementById("score");
-    const speedText = document.getElementById("speed");
-    const message = document.getElementById("message");
-    const startScreen = document.getElementById("startScreen");
-    const questionScreen = document.getElementById("questionScreen");
-    const endScreen = document.getElementById("endScreen");
-    const questionText = document.getElementById("questionText");
-    const answers = document.getElementById("answers");
-    const finalScore = document.getElementById("finalScore");
-
-    let score = 50;
-    let cars = [];
-    let running = false;
-    let questionActive = false;
-    let lastTime = 0;
-    let spawnTime = 0;
-    let nextQuestion = 100;
-    let animationId;
-
-    function randomItem(array) {
-      return array[Math.floor(Math.random() * array.length)];
-    }
-
-    function getSpeedData() {
-      const level = Math.min(Math.floor(Math.max(score, 0) / 100), 10);
-
-      let label = "最慢速";
-      if (level >= 6) label = "中快速";
-      else if (level >= 3) label = "中速";
-      else if (level >= 1) label = "慢速";
-
-      return {
-        fallSpeed: 105 + level * 12,
-        spawnInterval: Math.max(620, 1250 - level * 55),
-        label
-      };
-    }
-
-    function updateHud() {
-      scoreText.textContent = score;
-      speedText.textContent = getSpeedData().label;
-    }
-
-    function showMessage(text, style) {
-      message.textContent = text;
-      message.className = "";
-      message.id = "message";
-      message.classList.add(style, "show");
-
-      setTimeout(() => {
-        message.classList.remove("show");
-      }, 850);
-    }
-
-    function changeScore(points, text, style) {
-      score += points;
-      updateHud();
-      showMessage(text, style);
-
-      if (score < 0) {
-        endGame();
-        return;
-      }
-
-      if (!questionActive && score >= nextQuestion) {
-        nextQuestion += 100;
-        setTimeout(showQuestion, 400);
-      }
-    }
-
-    function createCar() {
-      const energy = randomItem([...renewable, ...nonrenewable]);
-
-      const carElement = document.createElement("button");
-      carElement.className = `car ${energy.type}`;
-      carElement.innerHTML = `
-        <div class="car-icon">${energy.icon}</div>
-        <div class="car-name">${energy.name}</div>
-      `;
-
-      const x = 35 + Math.random() * (game.clientWidth - 160);
-
-      const car = {
-        element: carElement,
-        type: energy.type,
-        y: -90,
-        removed: false
-      };
-
-      carElement.style.left = `${x}px`;
-      carElement.style.top = `${car.y}px`;
-
-      carElement.addEventListener("click", () => clickCar(car));
-
-      cars.push(car);
-      game.appendChild(carElement);
-    }
-
-    function removeCar(car) {
-      if (car.removed) return;
-      car.removed = true;
-      car.element.remove();
-    }
-
-    function clickCar(car) {
-      if (!running || questionActive || car.removed) return;
-
-      removeCar(car);
-
-      if (car.type === "nonrenewable") {
-        changeScore(10, "成功攔截！＋10", "good");
-      } else {
-        changeScore(-10, "再生能源應進入地球！−10", "bad");
-      }
-    }
-
-    function reachEarth(car) {
-      if (car.removed) return;
-
-      removeCar(car);
-
-      if (car.type === "renewable") {
-        earth.classList.add("earth-good");
-        setTimeout(() => earth.classList.remove("earth-good"), 500);
-        changeScore(10, "綠色能量補充！＋10", "good");
-      } else {
-        earth.classList.add("earth-bad");
-        setTimeout(() => earth.classList.remove("earth-bad"), 500);
-        changeScore(-10, "地球受到污染！−10", "bad");
-      }
-    }
-
-    function showQuestion() {
-      if (!running || questionActive) return;
-
-      questionActive = true;
-      const question = randomItem(questions);
-
-      questionText.textContent = question.text;
-      answers.innerHTML = "";
-
-      question.answers.forEach((answer, index) => {
-        const button = document.createElement("button");
-        button.className = "answer-button";
-        button.textContent = `${index === 0 ? "A" : "B"}．${answer}`;
-
-        button.onclick = () => {
-          questionScreen.classList.add("hidden");
-          questionActive = false;
-
-          if (index === question.correct) {
-            changeScore(50, "判斷正確！＋50", "good");
-          } else {
-            changeScore(-50, "判斷失誤！−50", "bad");
-          }
-        };
-
-        answers.appendChild(button);
-      });
-
-      questionScreen.classList.remove("hidden");
-    }
-
-    function loop(time) {
-      if (!running) return;
-
-      if (!lastTime) lastTime = time;
-      const delta = Math.min((time - lastTime) / 1000, 0.05);
-      lastTime = time;
-
-      if (!questionActive) {
-        const speed = getSpeedData();
-        spawnTime += delta * 1000;
-
-        if (spawnTime >= speed.spawnInterval) {
-          createCar();
-          spawnTime = 0;
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    dpr=Math.min(devicePixelRatio||1,2); w=Math.max(320,r.width); h=Math.max(480,r.height);
+    canvas.width=w*dpr; canvas.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    car.y=h<590?.76:.80;
+    clouds=Array.from({length:7},(_,i)=>({x:(i*173)%Math.max(w,1),y:28+i*45,s:.45+(i%3)*.18,sp:5+i%4}));
+  }
+  function roadAt(y){
+    const hor=h*.205,t=Math.max(0,Math.min(1,(y-hor)/(h-hor))), half=w*(.105+t*.40);
+    return {left:w/2-half,right:w/2+half,t};
+  }
+  function reset(){
+    elapsed=distance=score=hits=roadOffset=0; energy=100; spawnTimer=.45; nextQuiz=1000;
+    objects=[]; particles=[]; activeQuiz=null; car.x=.5; car.tilt=0; el.quiz.classList.add("hidden"); hud();
+  }
+  function hud(){
+    el.distance.textContent=Math.floor(distance)+" m"; el.score.textContent=score;
+    el.energy.textContent=Math.max(0,Math.ceil(energy))+"%"; el.fill.style.width=Math.max(0,energy)+"%";
+  }
+  function message(text,ms=1000){
+    el.mission.textContent=text;
+    clearTimeout(message.timer);
+    message.timer=setTimeout(()=>{if(running)el.mission.textContent="接住彩色能源車，避開污染油桶！"},ms);
+  }
+  function spawn(){
+    const n=Math.random(),type=n<.49?"solar":n<.72?"wind":n<.89?"oil":"battery";
+    objects.push({type,lane:.16+Math.random()*.68,y:h*.205,spin:Math.random()*7,palette:palettes[Math.floor(Math.random()*palettes.length)]});
+  }
+  function burst(x,y,color,count=15){
+    for(let i=0;i<count;i++)particles.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.65)*220,life:.45+Math.random()*.55,max:1,color,size:2+Math.random()*5});
+  }
+  function carPos(){
+    const r=roadAt(car.y*h);
+    return {x:r.left+(r.right-r.left)*car.x,y:car.y*h,scale:Math.max(.88,Math.min(1.28,w/520))};
+  }
+  function startQuiz(){
+    const qs=[
+      {q:"哪一項可利用陽光發電？",a:["太陽能板","油桶"],ok:0},
+      {q:"風力發電需要什麼？",a:["流動的風","燃燒汽油"],ok:0},
+      {q:"節省電力的好習慣是？",a:["隨手關燈","整夜開燈"],ok:0}
+    ], q=qs[Math.floor(Math.random()*qs.length)];
+    activeQuiz=q; el.question.textContent=q.q; el.answers.innerHTML="";
+    q.a.forEach((text,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=text;b.onclick=()=>answerQuiz(i);el.answers.appendChild(b);});
+    el.quiz.classList.remove("hidden");
+    objects.push({type:"quiz",lane:.5,y:h*.205,spin:0,palette:palettes[Math.floor(Math.random()*palettes.length)]});
+    message("🚨 大型題目車出現！答題時賽道仍持續前進！",1800);
+  }
+  function answerQuiz(index){
+    if(!activeQuiz)return;
+    const good=index===activeQuiz.ok;
+    if(good){score+=120;energy=Math.min(100,energy+18);message("🎉 答對了！獲得 120 守護分數！",1300);burst(w/2,h*.62,"#ffd84d",24);}
+    else {energy=Math.max(0,energy-12);message("再想想看！潔淨動力 -12%",1300);burst(w/2,h*.62,"#ec4e4d",16);}
+    activeQuiz=null;el.quiz.classList.add("hidden");hud();
+  }
+  function end(reason){
+    running=false;keys.left=keys.right=false;activeQuiz=null;el.quiz.classList.add("hidden");
+    el.title.textContent=reason==="energy"?"潔淨動力不足！":"污染警報！";
+    el.text.innerHTML=`你前進了 <b>${Math.floor(distance)} 公尺</b>，獲得 <b>${score} 守護分數</b>。<br>污染撞擊次數：${hits}/3。`;
+    el.start.textContent="再次出發";el.overlay.classList.remove("hidden");
+  }
+  function update(dt){
+    elapsed+=dt;const speed=245+Math.min(205,elapsed*5); distance+=speed*dt*.052; energy-=dt*1.6;roadOffset+=speed*dt;
+    const steer=(keys.left?-1:0)+(keys.right?1:0);car.x=Math.max(.075,Math.min(.925,car.x+steer*dt*.74));car.tilt+=(steer*.24-car.tilt)*Math.min(1,dt*10);
+    spawnTimer-=dt;if(spawnTimer<=0){spawn();spawnTimer=Math.max(.38,1.02-elapsed*.007)+Math.random()*.28;}
+    if(score>=nextQuiz){startQuiz();nextQuiz+=1000;}
+    const cp=carPos(), hitSize=34*cp.scale;
+    for(let i=objects.length-1;i>=0;i--){
+      const o=objects[i];o.y+=speed*dt;o.spin+=dt*4;
+      const r=roadAt(o.y),x=r.left+(r.right-r.left)*o.lane,sc=.35+r.t*.98,sz=(o.type==="quiz"?68:30)*sc;
+      if(o.y>h+110){objects.splice(i,1);continue;}
+      if(o.type==="quiz")continue;
+      if(Math.abs(x-cp.x)<hitSize+sz && Math.abs(o.y-cp.y)<48*cp.scale+sz){
+        if(o.type==="oil"){
+          hits++;energy=Math.max(0,energy-23);score=Math.max(0,score-20);burst(x,o.y,"#432c24",20);message(`⚠️ 撞到污染油桶！還可承受 ${Math.max(0,3-hits)} 次`,1400);
+        }else{
+          const plus=o.type==="battery"?28:15, pts=o.type==="battery"?45:o.type==="wind"?25:20;
+          energy=Math.min(100,energy+plus);score+=pts;burst(x,o.y,o.palette[1],16);message(`✨ 收集 ${labels[o.type]}！+${pts} 分`,900);
         }
-
-        const earthTop = earth.offsetTop + 30;
-
-        cars.forEach(car => {
-          if (car.removed) return;
-
-          car.y += speed.fallSpeed * delta;
-          car.element.style.top = `${car.y}px`;
-
-          if (car.y + car.element.offsetHeight >= earthTop) {
-            reachEarth(car);
-          }
-        });
-
-        cars = cars.filter(car => !car.removed);
+        objects.splice(i,1);
       }
-
-      animationId = requestAnimationFrame(loop);
     }
+    for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;if(p.life<=0)particles.splice(i,1);}
+    hud();if(energy<=0)end("energy");else if(hits>=3)end("pollution");
+  }
 
-    function clearCars() {
-      cars.forEach(car => car.element.remove());
-      cars = [];
-    }
-
-    function startGame() {
-      cancelAnimationFrame(animationId);
-      clearCars();
-
-      score = 50;
-      running = true;
-      questionActive = false;
-      lastTime = 0;
-      spawnTime = 0;
-      nextQuestion = 100;
-
-      updateHud();
-      startScreen.classList.add("hidden");
-      questionScreen.classList.add("hidden");
-      endScreen.classList.add("hidden");
-
-      animationId = requestAnimationFrame(loop);
-    }
-
-    function endGame() {
-      running = false;
-      questionActive = false;
-      cancelAnimationFrame(animationId);
-
-      clearCars();
-      questionScreen.classList.add("hidden");
-      finalScore.textContent = `${score} 分`;
-      endScreen.classList.remove("hidden");
-    }
-  </script>
+  function roundRect(x,y,ww,hh,r,fill,stroke){
+    ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+  }
+  function drawCloud(c){
+    ctx.save();ctx.globalAlpha=.73;ctx.translate((c.x-roadOffset*c.sp*.002)%(w+150)-70,c.y);ctx.scale(c.s,c.s);ctx.fillStyle="#fff";
+    [[0,8,25],[24,0,32],[55,11,23],[-25,15,18]].forEach(a=>{ctx.beginPath();ctx.arc(a[0],a[1],a[2],0,7);ctx.fill()});ctx.fillRect(-27,12,83,25);ctx.restore();
+  }
+  function background(){
+    const sky=ctx.createLinearGradient(0,0,0,h*.55);sky.addColorStop(0,"#50c8f6");sky.addColorStop(1,"#e5fbf8");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    clouds.forEach(drawCloud);
+    ctx.save();ctx.translate(w*.84,h*.125);ctx.fillStyle="#ffe16a";ctx.beginPath();ctx.arc(0,0,Math.min(w,h)*.052,0,7);ctx.fill();ctx.strokeStyle="#ffe881";ctx.lineWidth=3;
+    for(let i=0;i<10;i++){const a=i*Math.PI/5;ctx.beginPath();ctx.moveTo(Math.cos(a)*38,Math.sin(a)*38);ctx.lineTo(Math.cos(a)*48,Math.sin(a)*48);ctx.stroke()}ctx.restore();
+    ctx.fillStyle="#8fc784";ctx.beginPath();ctx.moveTo(0,h*.30);for(let x=0;x<=w+50;x+=45)ctx.lineTo(x,h*(.24+Math.sin(x*.027)*.025));ctx.lineTo(w,h*.53);ctx.lineTo(0,h*.53);ctx.fill();
+    ctx.fillStyle="#55b963";ctx.beginPath();ctx.moveTo(0,h*.37);for(let x=0;x<=w+50;x+=60)ctx.lineTo(x,h*(.31+Math.sin(x*.04+1)*.025));ctx.lineTo(w,h*.62);ctx.lineTo(0,h*.62);ctx.fill();
+    ctx.fillStyle="#38a95a";ctx.fillRect(0,h*.4,w,h);
+    const hor=h*.205,top=roadAt(hor),bottom=roadAt(h);
+    ctx.fillStyle="#243b4d";ctx.beginPath();ctx.moveTo(top.left,hor);ctx.lineTo(top.right,hor);ctx.lineTo(bottom.right,h);ctx.lineTo(bottom.left,h);ctx.fill();
+    ctx.strokeStyle="#f7f7e8";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(top.left,hor);ctx.lineTo(bottom.left,h);ctx.moveTo(top.right,hor);ctx.lineTo(bottom.right,h);ctx.stroke();
+    for(let i=-1;i<14;i++){let y=hor+((i*95+roadOffset*.88)%(h-hor));if(y<hor||y>h)continue;let r=roadAt(y),len=22+r.t*55;ctx.strokeStyle="#ffe99a";ctx.lineWidth=3+r.t*3;ctx.beginPath();ctx.moveTo(w/2,y);ctx.lineTo(w/2,Math.min(h,y+len));ctx.stroke();drawTree(r.left-23*(.3+r.t),y,.28+r.t*.7);drawTree(r.right+23*(.3+r.t),y,.28+r.t*.7);}
+    drawEarth();
+  }
+  function drawTree(x,y,s){
+    ctx.fillStyle="#754a29";ctx.fillRect(x-3*s,y,6*s,19*s);ctx.fillStyle="#137a42";ctx.beginPath();ctx.arc(x,y-9*s,16*s,0,7);ctx.fill();ctx.fillStyle="#41b85e";ctx.beginPath();ctx.arc(x-6*s,y-14*s,8*s,0,7);ctx.fill();
+  }
+  function drawEarth(){
+    const x=38,y=h*.255,rad=Math.max(19,w*.043);ctx.save();ctx.globalAlpha=.9;ctx.fillStyle="#2189dc";ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.fillStyle="#56c96e";ctx.beginPath();ctx.ellipse(x-6,y-5,8,12,.5,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(x+10,y+8,9,6,-.4,0,7);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();ctx.restore();
+  }
+  function drawEnergyCar(o,x,y,s){
+    const [a,b]=o.palette;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+    ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(0,19,30,8,0,0,7);ctx.fill();
+    ctx.fillStyle="#172433";roundRect(-25,-15,10,28,4,ctx.fillStyle);roundRect(15,-15,10,28,4,ctx.fillStyle);
+    const g=ctx.createLinearGradient(-25,-20,25,25);g.addColorStop(0,b);g.addColorStop(.55,a);g.addColorStop(1,"#ffffff");roundRect(-24,-27,48,52,15,g,"rgba(255,255,255,.8)");ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#d9f8ff";ctx.beginPath();ctx.moveTo(-13,-18);ctx.quadraticCurveTo(0,-30,13,-18);ctx.lineTo(10,-5);ctx.lineTo(-10,-5);ctx.fill();
+    ctx.fillStyle="#fff7a5";roundRect(-15,10,9,7,3);roundRect(6,10,9,7,3);
+    ctx.fillStyle="rgba(5,18,45,.84)";roundRect(-31,27,62,17,6);ctx.fillStyle="#fff";ctx.font="900 11px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(labels[o.type],0,35);ctx.restore();
+  }
+  function drawOil(o,x,y,s){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(0,20,19,6,0,0,7);ctx.fill();roundRect(-16,-24,32,48,5,"#4a3027","#211713");ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#d95242";ctx.fillRect(-15,-8,30,12);ctx.fillStyle="#ffdb57";ctx.font="900 17px sans-serif";ctx.textAlign="center";ctx.fillText("!",0,7);ctx.restore();
+  }
+  function drawQuizCar(o,x,y,s){
+    const [a,b]=o.palette;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+    ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,40,66,15,0,0,7);ctx.fill();
+    const g=ctx.createLinearGradient(-60,-50,60,55);g.addColorStop(0,b);g.addColorStop(.5,a);g.addColorStop(1,"#fff");roundRect(-58,-52,116,100,27,g,"#fff");ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle="#202a3e";roundRect(-66,-33,16,50,6);roundRect(50,-33,16,50,6);
+    ctx.fillStyle="#dff8ff";ctx.beginPath();ctx.moveTo(-31,-34);ctx.quadraticCurveTo(0,-57,31,-34);ctx.lineTo(24,-7);ctx.lineTo(-24,-7);ctx.fill();
+    ctx.fillStyle="rgba(12,25,62,.87)";roundRect(-51,11,102,28,9);ctx.fillStyle="#fff";ctx.font="900 16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("能源快問快答！",0,25);
+    ctx.fillStyle="#fff5a2";roundRect(-38,38,20,8,3);roundRect(18,38,20,8,3);ctx.restore();
+  }
+  function drawPlayer(){
+    const p=carPos(),s=p.scale*1.17;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(car.tilt);ctx.scale(s,s);
+    const flame=8+Math.sin(elapsed*18)*4;ctx.fillStyle="rgba(255,93,41,.8)";ctx.beginPath();ctx.moveTo(-10,43);ctx.lineTo(0,43+flame);ctx.lineTo(10,43);ctx.fill();ctx.fillStyle="#ffe565";ctx.beginPath();ctx.moveTo(-5,43);ctx.lineTo(0,43+flame*.65);ctx.lineTo(5,43);ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,35,34,13,0,0,7);ctx.fill();
+    ctx.fillStyle="#172532";roundRect(-32,-25,12,31,5);roundRect(20,-25,12,31,5);roundRect(-32,16,12,31,5);roundRect(20,16,12,31,5);
+    const g=ctx.createLinearGradient(-28,-42,28,46);g.addColorStop(0,"#80f1b3");g.addColorStop(.36,"#15b96b");g.addColorStop(.7,"#0875bc");g.addColorStop(1,"#064e93");
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-23,38);ctx.lineTo(-29,4);ctx.lineTo(-18,-31);ctx.quadraticCurveTo(0,-53,18,-31);ctx.lineTo(29,4);ctx.lineTo(23,38);ctx.quadraticCurveTo(0,51,-23,38);ctx.fill();ctx.strokeStyle="#d8fff0";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#c9f6ff";ctx.beginPath();ctx.moveTo(-13,-26);ctx.quadraticCurveTo(0,-39,13,-26);ctx.lineTo(11,-5);ctx.lineTo(-11,-5);ctx.fill();ctx.fillStyle="rgba(43,129,184,.55)";ctx.fillRect(-8,-23,16,12);
+    ctx.fillStyle="#fff9a9";roundRect(-18,-40,9,10,3);roundRect(9,-40,9,10,3);
+    ctx.fillStyle="#ffd94d";roundRect(-15,11,30,14,4);ctx.fillStyle="#156da9";roundRect(-10,14,20,7,2);
+    ctx.restore();
+  }
+  function draw(){
+    background();
+    objects.slice().sort((a,b)=>a.y-b.y).forEach(o=>{const r=roadAt(o.y),x=r.left+(r.right-r.left)*o.lane,s=.35+r.t*.98;if(o.type==="oil")drawOil(o,x,o.y,s);else if(o.type==="quiz")drawQuizCar(o,x,o.y,s*.95);else drawEnergyCar(o,x,o.y,s);});
+    drawPlayer();
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();});ctx.globalAlpha=1;
+    for(let i=0;i<3;i++){ctx.fillStyle=i<hits?"#ee4e49":"rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(w-25-i*20,h*.155,7,0,7);ctx.fill();}
+  }
+  function loop(t){if(!running)return;const dt=Math.min(.035,(t-last)/1000||0);last=t;update(dt);draw();if(running)requestAnimationFrame(loop);}
+  function start(){reset();el.overlay.classList.add("hidden");el.mission.textContent="接住彩色能源車，避開污染油桶！";running=true;last=performance.now();requestAnimationFrame(loop);}
+  function direction(dir,on){keys[dir]=on;}
+  addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();direction("left",true)}if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();direction("right",true)}if(e.key===" "&&!running)start();});
+  addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key))direction("left",false);if(["ArrowRight","d","D"].includes(e.key))direction("right",false);});
+  [["leftBtn","left"],["rightBtn","right"]].forEach(([id,dir])=>{const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);direction(dir,true)});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>direction(dir,false)));});
+  el.start.addEventListener("click",start);
+  addEventListener("resize",()=>{resize();if(!running)draw();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.left=keys.right=false;});
+  resize();draw();
+})();
+</script>
 </body>
 </html>
